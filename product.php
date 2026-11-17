@@ -34,6 +34,12 @@ require __DIR__ . '/includes/header.php';
         <p>Shop: <?= e($product['shop']) ?></p>
         <?php if ($product['description']): ?><p><?= nl2br(e($product['description'])) ?></p><?php endif; ?>
         <?php if ($product['offers']): ?><p class="tag">Open to offers</p><?php endif; ?>
+        <?php if (current_user() && current_user()['role'] === 'Buyer'): ?>
+            <div class="product-actions">
+                <form method="post" action="<?= e(BASE_URL) ?>cart_action.php" data-cart-form><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn" type="submit">Add to cart</button></form>
+                <form method="post" action="<?= e(BASE_URL) ?>wishlist.php"><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn btn-light" type="submit">Save to wishlist</button></form>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 <?php endif; ?>
