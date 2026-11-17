@@ -3,7 +3,7 @@ require_once __DIR__ . '/includes/init.php';
 $id = isset($_GET['id']) && is_string($_GET['id']) && ctype_digit($_GET['id']) ? (int) $_GET['id'] : 0;
 $stmt = db()->prepare("select pro.product_id, pro.product_name name, pro.description, pro.department, pro.size, pro.color,
                               pro.item_condition condition_name, pro.allow_bargain offers,
-                              vpp.sale_price price, if(vpp.sale_price < vpp.price, vpp.price, null) old_price,
+                              vpp.sale_price price, vpp.price listed_price, if(vpp.sale_price < vpp.price, vpp.price, null) old_price,
                               usr.full_name shop, cat.category_name category
                        from product pro
                        join v_product_pricing vpp on vpp.product_id = pro.product_id
@@ -39,6 +39,7 @@ require __DIR__ . '/includes/header.php';
                 <form method="post" action="<?= e(BASE_URL) ?>cart_action.php" data-cart-form><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn" type="submit">Add to cart</button></form>
                 <form method="post" action="<?= e(BASE_URL) ?>wishlist.php"><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn btn-light" type="submit">Save to wishlist</button></form>
             </div>
+            <?php if ($product['offers']): ?><form class="offer-form" method="post" action="<?= e(BASE_URL) ?>offer_action.php"><?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><label class="field">Your offer (₱)<input type="number" name="offered_price" min="0.01" max="<?= e($product['listed_price']) ?>" step="0.01" required></label><label class="field">Message <span class="hint">optional</span><input name="message" maxlength="255"></label><button class="btn" type="submit">Make an offer</button></form><?php endif; ?>
         <?php endif; ?>
     </div>
 </section>

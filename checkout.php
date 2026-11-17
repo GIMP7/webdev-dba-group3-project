@@ -7,7 +7,14 @@ $errors = [];
 $addrStmt = db()->prepare('select address_id, street, city, province, postal_code from address where user_id=? order by address_id desc');
 $addrStmt->execute([$buyerId]);
 $addresses = $addrStmt->fetchAll();
-$cartStmt = db()->prepare("select pro.product_id, vpp.sale_price price from cart_item ci join product pro on pro.product_id=ci.product_id join v_product_pricing vpp on vpp.product_id=pro.product_id where ci.user_id=? and pro.status='Available'");
+$cartStmt = db()->prepare("select pro.product_id,
+                                  coalesce((select co.counter_price from counter_offer co where co.offer_id=ofr.offer_id and co.status='Accepted' order by co.counter_id desc limit 1),ofr.offered_price,vpp.sale_price) price,
+                                  ofr.offer_id
+                           from cart_item ci join product pro on pro.product_id=ci.product_id join v_product_pricing vpp on vpp.product_id=pro.product_id
+                           left join offer ofr on ofr.offer_id=(select o.offer_id from offer o where o.product_id=pro.product_id and o.buyer_id=ci.user_id
+                             and (o.status='Accepted' or (o.status='Countered' and exists(select 1 from counter_offer co2 where co2.offer_id=o.offer_id and co2.status='Accepted')))
+                             order by o.offer_id desc limit 1)
+                           where ci.user_id=? and pro.status='Available'");
 $cartStmt->execute([$buyerId]);
 $cart = $cartStmt->fetchAll();
 
@@ -44,15 +51,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ids = array_column($cart, 'product_id');
             sort($ids);
             $marks = implode(',', array_fill(0, count($ids), '?'));
-            $lock = $pdo->prepare("select pro.product_id,pro.seller_id,vpp.sale_price price from product pro join v_product_pricing vpp on vpp.product_id=pro.product_id where pro.product_id in ($marks) and pro.status='Available' order by pro.product_id for update");
-            $lock->execute($ids);
+            $lock = $pdo->prepare("select pro.product_id,pro.seller_id,
+                                          coalesce((select co.counter_price from counter_offer co where co.offer_id=ofr.offer_id and co.status='Accepted' order by co.counter_id desc limit 1),ofr.offered_price,vpp.sale_price) price,
+                                          ofr.offer_id
+                                   from product pro join v_product_pricing vpp on vpp.product_id=pro.product_id
+                                   left join offer ofr on ofr.offer_id=(select o.offer_id from offer o where o.product_id=pro.product_id and o.buyer_id=?
+                                     and (o.status='Accepted' or (o.status='Countered' and exists(select 1 from counter_offer co2 where co2.offer_id=o.offer_id and co2.status='Accepted')))
+                                     order by o.offer_id desc limit 1)
+                                   where pro.product_id in ($marks) and pro.status='Available' order by pro.product_id for update");
+            $lock->execute(array_merge([$buyerId], $ids));
             $lockedItems = $lock->fetchAll();
             if (count($lockedItems) !== count($ids)) throw new RuntimeException('An item in your cart is no longer available. Review your cart.');
 
             $grouped = [];
             foreach ($lockedItems as $item) $grouped[$item['seller_id']][] = $item;
             $orderInsert = $pdo->prepare('insert into orders (buyer_id,seller_id,address_id,total_amount) values (?,?,?,?)');
-            $itemInsert = $pdo->prepare('insert into order_item (order_id,product_id,final_price) values (?,?,?)');
+            $itemInsert = $pdo->prepare('insert into order_item (order_id,product_id,offer_id,final_price) values (?,?,?,?)');
             $paymentInsert = $pdo->prepare('insert into payment (order_id,method,amount) values (?,?,?)');
             $sold = $pdo->prepare("update product set status='Sold' where product_id=? and status='Available'");
             foreach ($grouped as $sellerId => $items) {
@@ -60,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $orderInsert->execute([$buyerId, (int) $sellerId, $addressId, $total]);
                 $orderId = (int) $pdo->lastInsertId();
                 foreach ($items as $item) {
-                    $itemInsert->execute([$orderId, $item['product_id'], $item['price']]);
+                    $itemInsert->execute([$orderId, $item['product_id'], $item['offer_id'], $item['price']]);
                     $sold->execute([$item['product_id']]);
                     if ($sold->rowCount() !== 1) throw new RuntimeException('An item was just purchased by someone else. Please review your cart.');
                 }
