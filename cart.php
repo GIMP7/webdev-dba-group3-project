@@ -26,6 +26,6 @@ $page_title = 'Your cart – Halukay'; require __DIR__ . '/includes/header.php';
 <?php if (isset($_GET['updated'])): ?><div class="msg ok">Cart updated.</div><?php endif; ?>
 <?php if ($message): ?><div class="msg err" role="alert"><?= e($message) ?></div><?php endif; ?>
 <?php if ($items): ?><div class="listing-list"><?php foreach ($items as $item): ?><div class="listing-row"><a href="<?= e(BASE_URL) ?>product.php?id=<?= (int)$item['product_id'] ?>"><b><?= e($item['name']) ?></b><span class="meta"> · <?= e($item['size']) ?> · <?= e($item['condition_name']) ?> · <?= e($item['shop']) ?></span></a><b><?= e(peso($item['price'])) ?></b><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="product_id" value="<?= (int)$item['product_id'] ?>"><button class="linkbtn" type="submit">Remove</button></form></div><?php endforeach; ?></div>
-<p class="meta">Checkout will be available in the next update.</p>
+<p><a class="btn" href="<?= e(BASE_URL) ?>checkout.php">Continue to checkout</a></p>
 <?php else: ?><p class="empty">Your cart is empty. <a href="<?= e(BASE_URL) ?>catalog.php">Browse listings</a>.</p><?php endif; ?></section>
 <?php require __DIR__ . '/includes/footer.php'; ?>
