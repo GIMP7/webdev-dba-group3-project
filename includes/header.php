@@ -13,10 +13,11 @@ $page_title = $page_title ?? 'Halukay';
 <link href="<?= e($base) ?>assets/css/auth.css" rel="stylesheet">
 <link href="<?= e($base) ?>assets/css/home.css" rel="stylesheet">
 <link href="<?= e($base) ?>assets/css/catalog.css" rel="stylesheet">
+<link href="<?= e($base) ?>assets/css/seller.css" rel="stylesheet">
 </head>
 <body><div class="pg">
 <header class="bar"><a class="logo" href="<?= e($base) ?>index.php">Halukay</a>
 <nav class="tabs" aria-label="Departments"><a href="<?= e($base) ?>catalog.php?department=Women">Women</a><a href="<?= e($base) ?>catalog.php?department=Men">Men</a><a href="<?= e($base) ?>catalog.php?department=Kids">Kids</a><a href="<?= e($base) ?>catalog.php?department=Unisex">Unisex</a></nav>
 <form class="search" action="<?= e($base) ?>catalog.php" method="get" role="search"><input class="srch" type="search" name="q" aria-label="Search" placeholder="Search jackets, denim, size M…"></form>
-<nav class="util" aria-label="Account"><a href="#">Wishlist</a><?php if ($me = current_user()) { ?><span class="who"><?= e($me['full_name']) ?></span><form class="inline" action="<?= e($base) ?>logout.php" method="post"><?= csrf_field() ?><button class="linkbtn" type="submit">Log out</button></form><?php } else { ?><a href="<?= e($base) ?>login.php">Log in</a><a href="<?= e($base) ?>register.php">Sign up</a><?php } ?><a href="#">Cart (0)</a></nav></header>
+<nav class="util" aria-label="Account"><a href="#">Wishlist</a><?php if ($me = current_user()) { ?><?php if ($me['role'] === 'Seller') { ?><a href="<?= e($base) ?>shop.php">My shop</a><?php } ?><span class="who"><?= e($me['full_name']) ?></span><form class="inline" action="<?= e($base) ?>logout.php" method="post"><?= csrf_field() ?><button class="linkbtn" type="submit">Log out</button></form><?php } else { ?><a href="<?= e($base) ?>login.php">Log in</a><a href="<?= e($base) ?>register.php">Sign up</a><?php } ?><a href="#">Cart (0)</a></nav></header>
 <nav class="chips" aria-label="Categories"><a href="<?= e($base) ?>catalog.php?category=1">Tops</a><a href="<?= e($base) ?>catalog.php?category=2">Jackets</a><a href="<?= e($base) ?>catalog.php?category=3">Bottoms</a><a href="<?= e($base) ?>catalog.php?category=4">Dresses</a><a href="<?= e($base) ?>catalog.php?category=5">Shoes</a><a href="<?= e($base) ?>catalog.php?category=6">Bags</a><a href="<?= e($base) ?>catalog.php">All categories</a></nav><main>
