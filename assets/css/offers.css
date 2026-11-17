@@ -1,0 +1,8 @@
+/* Buyer and seller offer flows */
+.offer-form { max-width:360px; margin-top:26px; }
+.offer-form .btn { width:auto; padding:12px 18px; }
+.counter-form { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
+.counter-form label { display:flex; flex-direction:column; gap:6px; font-size:13px; }
+.counter-form input { padding:10px; border:1px solid var(--field); }
+.counter-message { min-width:180px; }
+@media(max-width:600px) { .counter-form { align-items:stretch; } }
