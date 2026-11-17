@@ -1,5 +1,5 @@
 <?php /* One product card. Expects a row from fetch_product_cards(). */ ?>
-<a class="card" href="#">
+<a class="card" href="<?= e(BASE_URL) ?>product.php?id=<?= (int) $p['product_id'] ?>">
     <?php if (!empty($p['img_url'])): ?>
         <img class="product-photo" src="<?= e(BASE_URL . ltrim($p['img_url'], '/')) ?>" alt="<?= e($p['name']) ?>">
     <?php else: ?>
