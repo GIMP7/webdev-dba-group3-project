@@ -11,6 +11,7 @@ $page_title = $page_title ?? 'Halukay';
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="<?= e($base) ?>assets/css/style.css" rel="stylesheet">
 <link href="<?= e($base) ?>assets/css/auth.css" rel="stylesheet">
+<link href="<?= e($base) ?>assets/css/home.css" rel="stylesheet">
 </head>
 <body><div class="pg">
 <header class="bar">
@@ -21,3 +22,4 @@ $page_title = $page_title ?? 'Halukay';
 <?php if ($me = current_user()) { ?><span class="who"><?= e($me['full_name']) ?></span><form class="inline" action="<?= e($base) ?>logout.php" method="post"><?= csrf_field() ?><button class="linkbtn" type="submit">Log out</button></form><?php } else { ?><a href="<?= e($base) ?>login.php">Log in</a><a href="<?= e($base) ?>register.php">Sign up</a><?php } ?>
 <a href="#">Cart (0)</a></nav></header>
 <nav class="chips" aria-label="Categories"><a href="#">Tops</a><a href="#">Jackets</a><a href="#">Bottoms</a><a href="#">Dresses</a><a href="#">Shoes</a><a href="#">Bags</a><a href="#">All categories</a></nav><main>
+
