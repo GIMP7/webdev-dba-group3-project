@@ -2,7 +2,7 @@
 
 Deadline: 15 Dec 2026, 11:59 PM (COMP 016 Web Dev + COMP 018 DBA, Group 3)
 Deliverables: zipped htdocs/Halukay + exported .sql, and a technical report PDF.
-Last updated: 18 Nov 2026 (steps 5-11 implemented; manual runtime verification pending)
+Last updated: 19 Nov 2026 (steps 5-11 implemented; frontend restyled black and white; manual runtime verification pending)
 
 ## To resume in a new chat
 Open the "WebDev + DBA Project" in Claude Desktop (so the `halukay` folder server connects),
@@ -15,7 +15,8 @@ then say: "Read PLAN.md in the halukay folder and continue from the first unchec
   (product.auto_markdown). 30+ days = 10% off, 60+ days = 20% off, computed in view v_product_pricing.
 - Departments: Women, Men, Kids, Unisex. Listings show size, condition and color (one item per listing, no pickers).
 - Money is decimal(10,2). Images are uploaded to uploads/ and the path is stored in product_image.img_url.
-- Design: warm off-white, black text, one burnt-orange accent (#b23a0a), Inter. Inspired by Uniqlo PH, not copied.
+- Design: black and white, Inter, no accent colour and no taglines. Inspired by Uniqlo PH, not copied.
+- Frontend (19 Nov): one stylesheet, assets/css/style.css, with spacing, type and colour tokens at the top; the old per-area CSS files (admin, auth, cart, catalog, checkout, home, offers, orders, reviews, seller) are no longer loaded and can be deleted. Header is logo, search and account links, then one browse row (departments, categories). Photos keep alt text (the product name). New pages offer.php (make an offer) and review.php (review a delivered order); offer_action.php and review_action.php now only redirect. Cart script lives in assets/js/cart.js. A profile page is being added separately.
 - Plain CSS now; Bootstrap can be added if wanted for the report.
 - Rules for all code: PDO prepared statements only, every output through e(), passwords with
   password_hash/password_verify, role checks on every protected page, session_regenerate_id on login.

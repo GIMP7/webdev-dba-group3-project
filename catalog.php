@@ -23,15 +23,14 @@ $page_title = 'Shop pre-loved fashion – Halukay';
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="sec">
-    <div class="sh"><h1>Shop all</h1></div>
+    <div class="catalog-heading"><h1><?= in_array($department, $departments, true) ? e($department) : 'All items' ?></h1><span class="result-count"><?= count($products) ?> <?= count($products) === 1 ? 'item' : 'items' ?></span></div>
     <form class="filters" method="get" action="<?= e(BASE_URL) ?>catalog.php">
         <label>Department <select name="department"><option value="">All</option><?php foreach ($departments as $d): ?><option value="<?= e($d) ?>"<?= $department === $d ? ' selected' : '' ?>><?= e($d) ?></option><?php endforeach; ?></select></label>
         <label>Category <select name="category"><option value="">All</option><?php foreach ($categories as $c): ?><option value="<?= (int) $c['category_id'] ?>"<?= $categoryId === (string) $c['category_id'] ? ' selected' : '' ?>><?= e($c['category_name']) ?></option><?php endforeach; ?></select></label>
         <label>Size <input name="size" value="<?= e($size) ?>" maxlength="20"></label>
         <label>Color <input name="color" value="<?= e($color) ?>" maxlength="30"></label>
         <label>Search <input name="q" value="<?= e($search) ?>" maxlength="100"></label>
-        <button class="btn" type="submit">Filter</button>
-        <a href="<?= e(BASE_URL) ?>catalog.php">Clear</a>
+        <div class="filter-actions"><button class="btn btn-sm" type="submit">Apply filters</button><a href="<?= e(BASE_URL) ?>catalog.php">Clear all</a></div>
     </form>
     <?php if ($products): ?><div class="grid"><?php foreach ($products as $p) { include __DIR__ . '/includes/product_card.php'; } ?></div>
     <?php else: ?><p class="empty">No listings match those filters.</p><?php endif; ?>

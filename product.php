@@ -26,8 +26,9 @@ require __DIR__ . '/includes/header.php';
 <section class="sec"><h1>Listing not found</h1><p class="empty">This item may have sold or been removed.</p><a href="<?= e(BASE_URL) ?>catalog.php">Browse listings</a></section>
 <?php else: ?>
 <section class="detail">
-    <div class="detail-photos"><?php if ($images): foreach ($images as $image): ?><img class="detail-photo" src="<?= e(BASE_URL . ltrim($image['img_url'], '/')) ?>" alt="<?= e($product['name']) ?>"><?php endforeach; else: ?><div class="ph detail-photo">Photo coming soon</div><?php endif; ?></div>
-    <div class="detail-info"><p class="eyebrow"><?= e($product['department']) ?> · <?= e($product['category']) ?></p>
+    <div class="detail-photos"><?php if ($images): foreach ($images as $image): ?><img class="detail-photo" src="<?= e(BASE_URL . ltrim($image['img_url'], '/')) ?>" alt="<?= e($product['name']) ?>"><?php endforeach; else: ?><div class="ph detail-photo">No photo</div><?php endif; ?></div>
+    <div class="detail-info"><a class="back-link" href="<?= e(BASE_URL) ?>catalog.php">Back to shop</a>
+        <p class="meta"><?= e($product['department']) ?> · <?= e($product['category']) ?></p>
         <h1><?= e($product['name']) ?></h1>
         <p><?php if ($product['old_price']): ?><span class="sale"><?= e(peso($product['price'])) ?></span> <span class="old"><?= e(peso($product['old_price'])) ?></span><?php else: ?><b><?= e(peso($product['price'])) ?></b><?php endif; ?></p>
         <p class="meta">Size: <?= e($product['size']) ?> · <?= e($product['condition_name']) ?> · <?= e($product['color']) ?></p>
@@ -39,7 +40,7 @@ require __DIR__ . '/includes/header.php';
                 <form method="post" action="<?= e(BASE_URL) ?>cart_action.php" data-cart-form><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn" type="submit">Add to cart</button></form>
                 <form method="post" action="<?= e(BASE_URL) ?>wishlist.php"><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn btn-light" type="submit">Save to wishlist</button></form>
             </div>
-            <?php if ($product['offers']): ?><form class="offer-form" method="post" action="<?= e(BASE_URL) ?>offer_action.php"><?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><label class="field">Your offer (₱)<input type="number" name="offered_price" min="0.01" max="<?= e($product['listed_price']) ?>" step="0.01" required></label><label class="field">Message <span class="hint">optional</span><input name="message" maxlength="255"></label><button class="btn" type="submit">Make an offer</button></form><?php endif; ?>
+            <?php if ($product['offers']): ?><p><a class="btn btn-light" href="<?= e(BASE_URL) ?>offer.php?product=<?= (int)$product['product_id'] ?>">Make an offer</a></p><?php endif; ?>
         <?php endif; ?>
     </div>
 </section>
