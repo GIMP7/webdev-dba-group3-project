@@ -1,20 +1,15 @@
 </main>
 <div class="sr-only" data-cart-status aria-live="polite"></div>
-<script>
-document.querySelectorAll('[data-cart-form]').forEach(form => form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const button = form.querySelector('button');
-    button.disabled = true;
-    try {
-        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
-        const result = await response.json();
-        if (!response.ok || !result.ok) throw new Error(result.message || 'Could not update cart.');
-        const link = document.querySelector('[data-cart-link]');
-        if (link) link.textContent = `Cart (${result.count})`;
-        document.querySelector('[data-cart-status]').textContent = result.message;
-        button.textContent = result.message;
-    } catch (error) { document.querySelector('[data-cart-status]').textContent = error.message; }
-    finally { button.disabled = false; }
-}));
-</script>
-<footer class="foot"><span>Halukay · Sell on Halukay · Help</span><span>&copy; <?= date('Y') ?> Halukay</span></footer></div></body></html>
+<footer class="foot">
+    <div class="footer-brand"><a class="logo" href="<?= e(BASE_URL) ?>index.php"><span>Halukay</span><small>UKAY, FOUND AGAIN</small></a><p>Good finds deserve a second life.</p></div>
+    <nav class="footer-links" aria-label="Footer">
+        <a href="<?= e(BASE_URL) ?>catalog.php">Browse all finds</a>
+        <a href="<?= e(BASE_URL) ?>register.php">Sell on Halukay</a>
+        <a href="<?= e(BASE_URL) ?>login.php">Your account</a>
+    </nav>
+    <span class="copyright">&copy; <?= date('Y') ?> Halukay</span>
+</footer>
+</div>
+<script src="<?= e(BASE_URL) ?>assets/js/cart.js" defer></script>
+</body>
+</html>
