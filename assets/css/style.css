@@ -124,4 +124,9 @@ textarea { resize:vertical; }
 .role-form, .category-add { display:flex; align-items:center; gap:var(--s3); margin:0; }
 .role-form select { width:auto; min-height:36px; padding:var(--s1) var(--s3); }
 .category-add { max-width:420px; margin:0 0 var(--s5); }
+.profile-form { max-width:420px; margin:0 0 var(--s5); }
+.profile-form .btn { width:100%; }
+.details { display:grid; grid-template-columns:max-content 1fr; gap:var(--s2) var(--s5); margin:0 0 var(--s5); font-size:var(--fs-sm); }
+.details dt { color:var(--muted); }
+.details dd { margin:0; }
 @media (max-width:700px) { .listing-form { grid-template-columns:1fr; } .counter-form { align-items:stretch; } .order-total { margin-left:0; } }

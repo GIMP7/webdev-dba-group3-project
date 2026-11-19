@@ -47,7 +47,7 @@ $chips = db()->query('select category_id, category_name from category order by c
                 <a href="<?= e($base) ?>wishlist.php"<?= $cur($here === 'wishlist') ?>>Wishlist (<?= $wishlistCount ?>)</a>
                 <a href="<?= e($base) ?>cart.php" data-cart-link<?= $cur($here === 'cart') ?>>Cart (<?= $cartCount ?>)</a>
             <?php endif; ?>
-            <span class="who"><?= e($me['full_name']) ?></span>
+            <a class="who" href="<?= e($base) ?>profile.php"<?= $cur($here === 'profile') ?>><?= e($me['full_name']) ?></a>
             <form class="inline" action="<?= e($base) ?>logout.php" method="post"><?= csrf_field() ?><button class="linkbtn" type="submit">Log out</button></form>
         <?php else: ?>
             <a href="<?= e($base) ?>login.php"<?= $cur($here === 'login') ?>>Log in</a>
