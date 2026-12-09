@@ -1,9 +1,0 @@
-/* Seller listing dashboard */
-.listing-form { max-width:680px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px; margin:24px 0 40px; }
-.listing-form textarea { resize:vertical; }
-.listing-form .btn { align-self:end; margin-bottom:18px; }
-.check { display:flex; align-items:center; gap:8px; margin:0 0 18px; font-size:14px; }
-.listing-list { display:grid; gap:10px; }
-.listing-row { display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--line); }
-.listing-row form { margin:0; }
-@media(max-width:600px) { .listing-form { grid-template-columns:1fr; } }

@@ -1,5 +1,0 @@
-/* Admin management controls */
-.role-form,.category-add { display:flex; align-items:center; gap:10px; margin:0; }
-.role-form select,.category-add input { padding:10px; border:1px solid var(--field); background:#fff; font:inherit; }
-.category-add { margin:12px 0 20px; }
-.category-add .btn { width:auto; padding:10px 16px; }
