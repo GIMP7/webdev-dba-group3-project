@@ -3,10 +3,13 @@ require_once __DIR__ . '/includes/init.php';
 require_role(['Buyer', 'Seller']);
 $me = current_user();
 $errors = [];
+$view = $me['role'] === 'Admin'
+    ? (is_string($_GET['view'] ?? null) && in_array($_GET['view'], ['buyer', 'seller'], true) ? $_GET['view'] : (is_string($_POST['view'] ?? null) && in_array($_POST['view'], ['buyer', 'seller'], true) ? $_POST['view'] : 'buyer'))
+    : strtolower($me['role']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid()) $errors[] = 'Your session expired. Please try again.';
-    elseif ($me['role'] === 'Seller') {
+    elseif ($view === 'seller') {
         $orderId = ctype_digit(post_str('order_id')) ? (int) post_str('order_id') : 0;
         $nextStatus = post_str('order_status');
         $transitions = ['Pending' => 'Packed', 'Packed' => 'Shipped', 'Shipped' => 'Delivered'];
@@ -23,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if ($me['role'] === 'Buyer') {
+if ($view === 'buyer') {
     $stmt = db()->prepare('select o.order_id,o.total_amount,o.order_status,o.date_ordered,u.full_name shop,p.method,p.payment_status,r.review_id from orders o join user u on u.user_id=o.seller_id left join payment p on p.order_id=o.order_id left join review r on r.order_id=o.order_id where o.buyer_id=? order by o.order_id desc');
 } else {
     $stmt = db()->prepare('select o.order_id,o.total_amount,o.order_status,o.date_ordered,u.full_name buyer,p.method,p.payment_status from orders o join user u on u.user_id=o.buyer_id left join payment p on p.order_id=o.order_id where o.seller_id=? order by o.order_id desc');
@@ -34,16 +37,18 @@ $lineStmt = db()->prepare('select pro.product_name,oi.final_price from order_ite
 $page_title = 'Orders – Halukay';
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="sec"><h1><?= $me['role'] === 'Buyer' ? 'My orders' : 'Orders for my shop' ?></h1>
+<section class="sec">
+<?php if ($me['role'] === 'Admin'): ?><p>View: <a href="<?= e(BASE_URL) ?>orders.php?view=buyer">Buyer orders</a> · <a href="<?= e(BASE_URL) ?>orders.php?view=seller">Seller orders</a></p><?php endif; ?>
+<h1><?= $view === 'buyer' ? 'My orders' : 'Orders for my shop' ?></h1>
 <?php if (isset($_GET['placed'])): ?><div class="msg ok">Order placed. Thank you!</div><?php endif; ?>
 <?php if (isset($_GET['updated'])): ?><div class="msg ok">Order status updated.</div><?php endif; ?>
 <?php if (isset($_GET['reviewed'])): ?><div class="msg ok">Review saved.</div><?php endif; ?>
 <?php if ($errors): ?><div class="msg err"><ul><?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <?php if (!$orders): ?><p class="empty">No orders yet.</p><?php else: ?><div class="listing-list"><?php foreach ($orders as $order): ?>
-<article class="order-card"><div class="listing-row"><b>Order #<?= (int) $order['order_id'] ?> · <?= e($me['role'] === 'Buyer' ? $order['shop'] : $order['buyer']) ?></b><span class="order-meta"><time datetime="<?= e($order['date_ordered']) ?>"><?= e($order['date_ordered']) ?></time><span class="status-pill status-<?= e(strtolower($order['order_status'])) ?>"><?= e($order['order_status']) ?></span></span><b class="order-total"><?= e(peso($order['total_amount'])) ?></b></div>
+<article class="order-card"><div class="listing-row"><b>Order #<?= (int) $order['order_id'] ?> · <?= e($view === 'buyer' ? $order['shop'] : $order['buyer']) ?></b><span class="order-meta"><time datetime="<?= e($order['date_ordered']) ?>"><?= e($order['date_ordered']) ?></time><span class="status-pill status-<?= e(strtolower($order['order_status'])) ?>"><?= e($order['order_status']) ?></span></span><b class="order-total"><?= e(peso($order['total_amount'])) ?></b></div>
 <?php $lineStmt->execute([$order['order_id']]); foreach ($lineStmt->fetchAll() as $line): ?><p><?= e($line['product_name']) ?> · <?= e(peso($line['final_price'])) ?></p><?php endforeach; ?>
 <p class="meta"><?= e($order['method'] ?? '') ?> payment · <?= e($order['payment_status'] ?? '') ?></p>
-<?php if ($me['role'] === 'Seller' && $order['order_status'] !== 'Delivered'): $next = ['Pending' => 'Packed', 'Packed' => 'Shipped', 'Shipped' => 'Delivered'][$order['order_status']] ?? null; if ($next): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>"><input type="hidden" name="order_status" value="<?= e($next) ?>"><button class="btn" type="submit">Mark <?= e($next) ?></button></form><?php endif; endif; ?>
-<?php if ($me['role'] === 'Buyer' && $order['order_status'] === 'Delivered' && !$order['review_id']): ?><a class="btn btn-light btn-sm review-link" href="<?= e(BASE_URL) ?>review.php?order=<?= (int) $order['order_id'] ?>">Write a review</a><?php elseif ($me['role'] === 'Buyer' && !empty($order['review_id'])): ?><p class="meta review-done">Review submitted</p><?php endif; ?>
+<?php if ($view === 'seller' && $order['order_status'] !== 'Delivered'): $next = ['Pending' => 'Packed', 'Packed' => 'Shipped', 'Shipped' => 'Delivered'][$order['order_status']] ?? null; if ($next): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="view" value="seller"><input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>"><input type="hidden" name="order_status" value="<?= e($next) ?>"><button class="btn" type="submit">Mark <?= e($next) ?></button></form><?php endif; endif; ?>
+<?php if ($view === 'buyer' && $order['order_status'] === 'Delivered' && !$order['review_id']): ?><a class="btn btn-light btn-sm review-link" href="<?= e(BASE_URL) ?>review.php?order=<?= (int) $order['order_id'] ?>">Write a review</a><?php elseif ($view === 'buyer' && !empty($order['review_id'])): ?><p class="meta review-done">Review submitted</p><?php endif; ?>
 </article><?php endforeach; ?></div><?php endif; ?></section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

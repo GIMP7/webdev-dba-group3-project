@@ -26,6 +26,18 @@ function is_logged_in()
     return isset($_SESSION['user_id']);
 }
 
+// Accept only a same-site, known storefront destination after sign-in.
+function safe_local_return_path($candidate)
+{
+    if (!is_string($candidate) || $candidate === '' || preg_match('/[\r\n]/', $candidate)) return 'index.php';
+    $parts = parse_url($candidate);
+    if ($parts === false || isset($parts['scheme']) || isset($parts['host']) || isset($parts['user']) || isset($parts['pass'])) return 'index.php';
+    $path = ltrim($parts['path'] ?? '', '/');
+    $allowed = ['index.php','catalog.php','product.php','cart.php','wishlist.php','checkout.php','orders.php','offers.php','shop.php','profile.php'];
+    if (!in_array($path, $allowed, true) || strpos($path, '..') !== false) return 'index.php';
+    return $path . (isset($parts['query']) ? '?' . $parts['query'] : '');
+}
+
 // Logged-in user as ['user_id', 'full_name', 'role'], or null.
 function current_user()
 {
@@ -43,7 +55,10 @@ function current_user()
 function require_login()
 {
     if (!is_logged_in()) {
-        redirect('login.php');
+        $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+        $return = strpos($uri, BASE_URL) === 0 ? substr($uri, strlen(BASE_URL)) : '';
+        $_SESSION['return_to'] = safe_local_return_path($return);
+        redirect('login.php?return=' . rawurlencode($_SESSION['return_to']));
     }
 }
 
@@ -51,9 +66,13 @@ function require_login()
 function require_role(array $roles)
 {
     require_login();
-    if (!in_array($_SESSION['role'], $roles, true)) {
+    // The seeded Admin account doubles as the local owner/test account.
+    if ($_SESSION['role'] !== 'Admin' && !in_array($_SESSION['role'], $roles, true)) {
         http_response_code(403);
-        exit('You do not have access to this page.');
+        require __DIR__ . '/header.php';
+        echo '<section class="sec access-denied"><h1>Access denied</h1><p>This page is available to a different account type.</p><a class="btn" href="' . e(BASE_URL) . 'index.php">Back to the shop</a></section>';
+        require __DIR__ . '/footer.php';
+        exit;
     }
 }
 

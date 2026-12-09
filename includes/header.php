@@ -4,8 +4,10 @@ $base = BASE_URL;
 $page_title = $page_title ?? 'Halukay';
 
 $me = current_user();
-$isBuyer = $me && $me['role'] === 'Buyer';
+$isBuyer = $me && in_array($me['role'], ['Buyer', 'Admin'], true);
+$isSeller = $me && in_array($me['role'], ['Seller', 'Admin'], true);
 $here = basename($_SERVER['SCRIPT_NAME'], '.php');
+$isHome = $here === 'index';
 $dept = isset($_GET['department']) && is_string($_GET['department']) ? $_GET['department'] : '';
 $cat = isset($_GET['category']) && is_string($_GET['category']) ? $_GET['category'] : '';
 $cur = fn($on) => $on ? ' aria-current="page"' : '';   // marks the link for the page you are on
@@ -24,34 +26,48 @@ $chips = db()->query('select category_id, category_name from category order by c
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($page_title) ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="<?= e($base) ?>assets/css/style.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+<link href="<?= e($base) ?>assets/css/storefront.css" rel="stylesheet">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<div class="pg">
+<div class="pg storefront">
 <header class="bar">
-    <a class="logo" href="<?= e($base) ?>index.php">Halukay</a>
+    <a class="logo" href="<?= e($base) ?>index.php" aria-label="Halukay home">HALUKAY<span class="logo-period">.</span></a>
     <form class="search" action="<?= e($base) ?>catalog.php" method="get" role="search">
-        <input type="search" name="q" aria-label="Search listings" placeholder="Search listings">
+        <input type="search" name="q" aria-label="Search listings" placeholder="Search listings" value="<?= e(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>">
     </form>
-    <nav class="util" aria-label="Account">
+    <nav class="util" aria-label="Account and shopping">
         <?php if ($me): ?>
-            <?php if ($me['role'] === 'Admin'): ?><a href="<?= e($base) ?>admin.php"<?= $cur($here === 'admin') ?>>Admin</a><?php endif; ?>
-            <?php if ($me['role'] === 'Seller'): ?><a href="<?= e($base) ?>shop.php"<?= $cur($here === 'shop') ?>>My shop</a><?php endif; ?>
-            <?php if (in_array($me['role'], ['Buyer', 'Seller'], true)): ?>
-                <a href="<?= e($base) ?>orders.php"<?= $cur($here === 'orders') ?>>Orders</a>
-                <a href="<?= e($base) ?>offers.php"<?= $cur($here === 'offers') ?>>Offers</a>
-            <?php endif; ?>
-            <?php if ($isBuyer): ?>
-                <a href="<?= e($base) ?>wishlist.php"<?= $cur($here === 'wishlist') ?>>Wishlist (<?= $wishlistCount ?>)</a>
-                <a href="<?= e($base) ?>cart.php" data-cart-link<?= $cur($here === 'cart') ?>>Cart (<?= $cartCount ?>)</a>
-            <?php endif; ?>
-            <a class="who" href="<?= e($base) ?>profile.php"<?= $cur($here === 'profile') ?>><?= e($me['full_name']) ?></a>
-            <form class="inline" action="<?= e($base) ?>logout.php" method="post"><?= csrf_field() ?><button class="linkbtn" type="submit">Log out</button></form>
+            <div class="nav-views">
+                <?php if ($isBuyer): ?>
+                <div class="nav-view nav-view-buyer" role="group" aria-label="Buyer view">
+                    <?php if ($me['role'] === 'Admin'): ?><span class="view-label">BUYER</span><?php endif; ?>
+                    <a href="<?= e($base) ?>orders.php<?= $me['role'] === 'Admin' ? '?view=buyer' : '' ?>"<?= $cur($here === 'orders' && (!isset($_GET['view']) || $_GET['view'] === 'buyer')) ?>>Orders</a>
+                    <a href="<?= e($base) ?>offers.php<?= $me['role'] === 'Admin' ? '?view=buyer' : '' ?>"<?= $cur($here === 'offers' && (!isset($_GET['view']) || $_GET['view'] === 'buyer')) ?>>Offers</a>
+                    <a href="<?= e($base) ?>wishlist.php"<?= $cur($here === 'wishlist') ?>>Wishlist <span class="nav-count"><?= $wishlistCount ?></span></a>
+                    <a href="<?= e($base) ?>cart.php" data-cart-link<?= $cur($here === 'cart') ?>>Cart <span class="nav-count" data-cart-count><?= $cartCount ?></span></a>
+                </div>
+                <?php endif; ?>
+                <?php if ($isSeller): ?>
+                <div class="nav-view nav-view-seller" role="group" aria-label="Seller view">
+                    <?php if ($me['role'] === 'Admin'): ?><span class="view-label">SELLER</span><?php endif; ?>
+                    <a href="<?= e($base) ?>shop.php"<?= $cur($here === 'shop') ?>>My shop</a>
+                    <a href="<?= e($base) ?>orders.php<?= $me['role'] === 'Admin' ? '?view=seller' : '' ?>"<?= $cur($here === 'orders' && (($_GET['view'] ?? 'seller') === 'seller')) ?>>Orders</a>
+                    <a href="<?= e($base) ?>offers.php<?= $me['role'] === 'Admin' ? '?view=seller' : '' ?>"<?= $cur($here === 'offers' && (($_GET['view'] ?? 'seller') === 'seller')) ?>>Offers</a>
+                </div>
+                <?php endif; ?>
+            </div>
+            <div class="account-actions">
+                <a class="who" href="<?= e($base) ?>profile.php"<?= $cur($here === 'profile') ?>><?= e($me['full_name']) ?></a>
+                <form class="inline" action="<?= e($base) ?>logout.php" method="post"><?= csrf_field() ?><button class="linkbtn" type="submit">Log out</button></form>
+            </div>
         <?php else: ?>
-            <a href="<?= e($base) ?>login.php"<?= $cur($here === 'login') ?>>Log in</a>
-            <a href="<?= e($base) ?>register.php"<?= $cur($here === 'register') ?>>Sign up</a>
+            <a href="<?= e($base) ?>wishlist.php">Wishlist</a>
+            <a href="<?= e($base) ?>cart.php">Cart</a>
+            <a href="<?= e($base) ?>login.php"<?= $cur($here === 'login') ?>>Sign in</a>
         <?php endif; ?>
     </nav>
 </header>

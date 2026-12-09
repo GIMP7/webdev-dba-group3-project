@@ -1,5 +1,0 @@
-/* Live homepage product presentation */
-.card .product-photo { width:100%; aspect-ratio:3/4; object-fit:cover; margin-bottom:8px; background:var(--placeholder); }
-.empty { color:var(--muted); font-size:14px; }
-.old { text-decoration:line-through; color:var(--muted); margin-left:6px; }
-.sale { color:var(--accent); font-weight:700; }

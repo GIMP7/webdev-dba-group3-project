@@ -2,7 +2,7 @@
 
 Deadline: 15 Dec 2026, 11:59 PM (COMP 016 Web Dev + COMP 018 DBA, Group 3)
 Deliverables: zipped htdocs/Halukay + exported .sql, and a technical report PDF.
-Last updated: 19 Nov 2026 (steps 5-11 implemented; frontend restyled black and white; profile page added; manual runtime verification pending)
+Last updated: 9 Dec 2026 (responsive storefront styles are connected through includes/header.php)
 
 ## To resume in a new chat
 Open the "WebDev + DBA Project" in Claude Desktop (so the `halukay` folder server connects),
@@ -15,9 +15,9 @@ then say: "Read PLAN.md in the halukay folder and continue from the first unchec
   (product.auto_markdown). 30+ days = 10% off, 60+ days = 20% off, computed in view v_product_pricing.
 - Departments: Women, Men, Kids, Unisex. Listings show size, condition and color (one item per listing, no pickers).
 - Money is decimal(10,2). Images are uploaded to uploads/ and the path is stored in product_image.img_url.
-- Design: black and white, Inter, no accent colour and no taglines. Inspired by Uniqlo PH, not copied.
-- Frontend (19 Nov): one stylesheet, assets/css/style.css, with spacing, type and colour tokens at the top; the old per-area CSS files (admin, auth, cart, catalog, checkout, home, offers, orders, reviews, seller) are no longer loaded and can be deleted. Header is logo, search and account links, then one browse row (departments, categories). Photos keep alt text (the product name). Pages include offer.php (make an offer), review.php (review a delivered order) and profile.php (edit name and contact, change password, manage saved delivery addresses; the header name links to it). The legacy offer_action.php and review_action.php routes redirect to their new pages. Cart script lives in assets/js/cart.js.
-- Plain CSS now; Bootstrap can be added if wanted for the report.
+- Frontend: assets/css/storefront.css is linked sitewide through includes/header.php; category and department views share catalog.php filters. Cart script lives in assets/js/cart.js. PHP route files stay at the project root to preserve their current URLs; reusable code lives in includes/, database tools and SQL in database/, and product photos in uploads/.
+- Use semantic HTML, responsive layouts and shared storefront styles for consistent pages.
+- The seeded Admin account is the local owner/test account: it can access Buyer, Seller, and Admin workflows; orders and offers have buyer/seller view switches. No additional database role is needed.
 - Rules for all code: PDO prepared statements only, every output through e(), passwords with
   password_hash/password_verify, role checks on every protected page, session_regenerate_id on login.
 - SQL style: lowercase keywords and identifiers, short aliases without "as".
@@ -25,13 +25,13 @@ then say: "Read PLAN.md in the halukay folder and continue from the first unchec
 
 ## Status
 - [x] Proposal, ERD and data dictionary (submitted)
-- [x] Frontend home page draft, ported to PHP (index.php, includes/, assets/css/style.css)
-- [x] Schema file written: database/halukay.sql (NOT yet imported or tested)
-- [x] Import halukay.sql in phpMyAdmin (17 Nov: "successfully finished, 20 queries executed"; seed rows inserted: 7 categories, 4 users, 1 address, 8 products). Two harmless #1046 "No database selected" lines showed on the first statements; ignore unless tables are missing. Quick sidebar check of 13 tables + view still worth doing.
+- [x] Responsive storefront (index.php, includes/, assets/css/storefront.css)
+- [x] Database schema imported locally from database/halukay.sql; it creates 13 tables and the v_product_pricing view.
+- [x] Base SQL seeds 7 categories, 4 users, 1 address, and 2 unique starter products. Run database/seed_demo_catalog.php for the 40-item demo catalog, then database/attach_demo_catalog_photos.php to link uploads/.
 
 ## Build order
 1. [x] config/db.php (PDO connection) + includes/init.php (session start, helpers). Tested 17 Nov via test_db.php: 13 tables, 1 view, 4 users, markdown prices correct. Temporary test_db.php removed 18 Nov.
-2. [x] Auth: register.php, login.php, logout.php; header shows Log in / account / Log out by session. Confirmed 17 Nov: registered a new buyer (user_id 5, hash stored) and logged in. Not yet confirmed by user: Log out button, bad-input messages, seed-account login. Files: register.php, login.php, logout.php (POST + CSRF), header.php loads init.php and shows Log in/Sign up or name + Log out; init.php has post_str(), csrf_token(), csrf_field(), csrf_valid(); style.css has form styles.
+2. [x] Authentication routes: register.php, login.php, and logout.php use the shared CSRF helpers; includes/header.php shows role-aware account and shopping links; assets/css/storefront.css provides shared form styles.
 3. [x] Home page reads real products (New arrivals, Price drops) using v_product_pricing (implemented and confirmed locally 18 Nov)
 4. [x] Catalog: catalog.php with department tabs, category, size, color, search; product.php detail page (implemented 18 Nov; runtime verification pending)
 5. [x] Seller: shop dashboard, product create/edit/delete with image upload, mark offers and markdown (implemented 18 Nov; runtime verification pending)

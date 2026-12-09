@@ -1,7 +1,7 @@
-<?php /* One product card. Expects a row from fetch_product_cards(). The photo's alt text is the product name. */ ?>
+<?php /* One product card. Product name is already the link text, so decorative product photos use empty alt text. */ ?>
 <a class="card" href="<?= e(BASE_URL) ?>product.php?id=<?= (int) $p['product_id'] ?>">
     <?php if (!empty($p['img_url'])): ?>
-        <img class="product-photo" src="<?= e(BASE_URL . ltrim($p['img_url'], '/')) ?>" alt="<?= e($p['name']) ?>" loading="lazy">
+        <img class="product-photo" src="<?= e(BASE_URL . ltrim($p['img_url'], '/')) ?>" alt="" loading="lazy">
     <?php else: ?>
         <div class="ph" role="img" aria-label="<?= e($p['name']) ?> (no photo yet)">No photo</div>
     <?php endif; ?>
