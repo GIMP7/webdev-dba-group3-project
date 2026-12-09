@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true);
             redirect('profile.php?saved=password');
         }
-    } elseif ($action === 'address_add' && $role === 'Buyer') {
+    } elseif ($action === 'address_add' && in_array($role, ['Buyer', 'Admin'], true)) {
         foreach (['street', 'city', 'province', 'postal_code'] as $field) $posted[$field] = post_str($field);
         if ($posted['street'] === '' || mb_strlen($posted['street']) > 150) $errors['address'][] = 'Enter a street address (up to 150 characters).';
         if ($posted['city'] === '' || mb_strlen($posted['city']) > 50) $errors['address'][] = 'Enter a city (up to 50 characters).';
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$userId, $posted['street'], $posted['city'], $posted['province'], $posted['postal_code'] ?: null]);
             redirect('profile.php?saved=address');
         }
-    } elseif ($action === 'address_delete' && $role === 'Buyer') {
+    } elseif ($action === 'address_delete' && in_array($role, ['Buyer', 'Admin'], true)) {
         $addressId = ctype_digit(post_str('address_id')) ? (int) post_str('address_id') : 0;
         try {
             $stmt = db()->prepare('delete from address where address_id = ? and user_id = ?');
@@ -68,7 +68,7 @@ $stmt = db()->prepare('select full_name, email, contact, role, created_at from u
 $stmt->execute([$userId]);
 $account = $stmt->fetch();
 $addresses = [];
-if ($role === 'Buyer') {
+if (in_array($role, ['Buyer', 'Admin'], true)) {
     $stmt = db()->prepare('select address_id, street, city, province, postal_code from address where user_id = ? order by address_id desc');
     $stmt->execute([$userId]);
     $addresses = $stmt->fetchAll();
@@ -116,7 +116,7 @@ require __DIR__ . '/includes/header.php';
         <button class="btn" type="submit">Change password</button>
     </form>
 
-    <?php if ($role === 'Buyer'): ?>
+    <?php if (in_array($role, ['Buyer', 'Admin'], true)): ?>
     <h2>Delivery addresses</h2>
     <?php if ($addresses): ?>
         <div class="listing-list">

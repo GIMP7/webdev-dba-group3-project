@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/init.php';
 $id = isset($_GET['id']) && is_string($_GET['id']) && ctype_digit($_GET['id']) ? (int) $_GET['id'] : 0;
-$stmt = db()->prepare("select pro.product_id, pro.product_name name, pro.description, pro.department, pro.size, pro.color,
+$stmt = db()->prepare("select pro.product_id, pro.seller_id, pro.product_name name, pro.description, pro.department, pro.size, pro.color,
                               pro.item_condition condition_name, pro.allow_bargain offers,
                               vpp.sale_price price, vpp.price listed_price, if(vpp.sale_price < vpp.price, vpp.price, null) old_price,
                               usr.full_name shop, cat.category_name category
@@ -20,13 +20,14 @@ if ($product) {
     $images = $stmt->fetchAll();
 }
 $page_title = $product ? $product['name'] . ' – Halukay' : 'Listing not found – Halukay';
+$viewer = current_user();
 require __DIR__ . '/includes/header.php';
 ?>
 <?php if (!$product): ?>
 <section class="sec"><h1>Listing not found</h1><p class="empty">This item may have sold or been removed.</p><a href="<?= e(BASE_URL) ?>catalog.php">Browse listings</a></section>
 <?php else: ?>
 <section class="detail">
-    <div class="detail-photos"><?php if ($images): foreach ($images as $image): ?><img class="detail-photo" src="<?= e(BASE_URL . ltrim($image['img_url'], '/')) ?>" alt="<?= e($product['name']) ?>"><?php endforeach; else: ?><div class="ph detail-photo">No photo</div><?php endif; ?></div>
+    <div class="detail-photos"><?php if ($images): foreach ($images as $image): ?><img class="detail-photo" src="<?= e(BASE_URL . ltrim($image['img_url'], '/')) ?>" alt="" loading="lazy"><?php endforeach; else: ?><div class="ph detail-photo">No photo</div><?php endif; ?></div>
     <div class="detail-info"><a class="back-link" href="<?= e(BASE_URL) ?>catalog.php">Back to shop</a>
         <p class="meta"><?= e($product['department']) ?> · <?= e($product['category']) ?></p>
         <h1><?= e($product['name']) ?></h1>
@@ -35,12 +36,16 @@ require __DIR__ . '/includes/header.php';
         <p>Shop: <?= e($product['shop']) ?></p>
         <?php if ($product['description']): ?><p><?= nl2br(e($product['description'])) ?></p><?php endif; ?>
         <?php if ($product['offers']): ?><p class="tag">Open to offers</p><?php endif; ?>
-        <?php if (current_user() && current_user()['role'] === 'Buyer'): ?>
+        <?php if ($viewer && in_array($viewer['role'], ['Buyer', 'Admin'], true) && (int) $viewer['user_id'] !== (int) $product['seller_id']): ?>
             <div class="product-actions">
                 <form method="post" action="<?= e(BASE_URL) ?>cart_action.php" data-cart-form><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn" type="submit">Add to cart</button></form>
                 <form method="post" action="<?= e(BASE_URL) ?>wishlist.php"><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn btn-light" type="submit">Save to wishlist</button></form>
             </div>
             <?php if ($product['offers']): ?><p><a class="btn btn-light" href="<?= e(BASE_URL) ?>offer.php?product=<?= (int)$product['product_id'] ?>">Make an offer</a></p><?php endif; ?>
+        <?php elseif (!$viewer): ?>
+            <div class="msg"><p>Sign in to add this item to your cart or wishlist.</p><a class="btn" href="<?= e(BASE_URL) ?>login.php?return=<?= rawurlencode('product.php?id=' . (int)$product['product_id']) ?>">Sign in to shop</a></div>
+        <?php elseif ($viewer['role'] === 'Seller' && (int)$viewer['user_id'] !== (int)$product['seller_id']): ?>
+            <p class="msg">Buyer accounts can add items to a cart or wishlist.</p>
         <?php endif; ?>
     </div>
 </section>

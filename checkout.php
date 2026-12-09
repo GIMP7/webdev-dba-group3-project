@@ -7,10 +7,12 @@ $errors = [];
 $addrStmt = db()->prepare('select address_id, street, city, province, postal_code from address where user_id=? order by address_id desc');
 $addrStmt->execute([$buyerId]);
 $addresses = $addrStmt->fetchAll();
-$cartStmt = db()->prepare("select pro.product_id,
+$cartStmt = db()->prepare("select pro.product_id, pro.product_name name, pro.size, pro.item_condition condition_name, pro.seller_id,
+                                  usr.full_name shop,
+                                  (select img_url from product_image where product_id=pro.product_id order by image_id limit 1) img_url,
                                   coalesce((select co.counter_price from counter_offer co where co.offer_id=ofr.offer_id and co.status='Accepted' order by co.counter_id desc limit 1),ofr.offered_price,vpp.sale_price) price,
                                   ofr.offer_id
-                           from cart_item ci join product pro on pro.product_id=ci.product_id join v_product_pricing vpp on vpp.product_id=pro.product_id
+                           from cart_item ci join product pro on pro.product_id=ci.product_id join v_product_pricing vpp on vpp.product_id=pro.product_id join user usr on usr.user_id=pro.seller_id
                            left join offer ofr on ofr.offer_id=(select o.offer_id from offer o where o.product_id=pro.product_id and o.buyer_id=ci.user_id
                              and (o.status='Accepted' or (o.status='Countered' and exists(select 1 from counter_offer co2 where co2.offer_id=o.offer_id and co2.status='Accepted')))
                              order by o.offer_id desc limit 1)
@@ -98,15 +100,16 @@ require __DIR__ . '/includes/header.php';
 <section class="sec"><h1>Checkout</h1>
 <?php if ($errors): ?><div class="msg err" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <?php if (!$cart): ?><p class="empty">No available items to check out. <a href="<?= e(BASE_URL) ?>cart.php">Return to cart</a>.</p><?php else: ?>
-<p><?= count($cart) ?> item(s) · Estimated total <?= e(peso($total)) ?>. Items from different sellers will be placed in separate orders.</p>
+<p><?= count($cart) ?> item(s) · Estimated total <?= e(peso($total)) ?>. Each shop ships in a separate order.</p>
+<section class="checkout-summary" aria-labelledby="summary-title"><h2 id="summary-title">Order summary</h2><?php $byShop = []; foreach ($cart as $item) $byShop[$item['seller_id']]['items'][] = $item; foreach ($byShop as $group): ?><div class="checkout-shop"><h3>From <?= e($group['items'][0]['shop']) ?></h3><?php $shopTotal = 0; foreach ($group['items'] as $item): $shopTotal += (float)$item['price']; ?><div class="listing-row"><div class="listing-item"><?php if ($item['img_url']): ?><img class="item-thumb" src="<?= e(BASE_URL . ltrim($item['img_url'], '/')) ?>" alt="" loading="lazy"><?php endif; ?><span><b><?= e($item['name']) ?></b><span class="meta"> · <?= e($item['size']) ?> · <?= e($item['condition_name']) ?></span></span></div><b><?= e(peso($item['price'])) ?></b></div><?php endforeach; ?><p class="shop-subtotal">Shop subtotal <b><?= e(peso($shopTotal)) ?></b></p></div><?php endforeach; ?><p class="checkout-total">Estimated total <b><?= e(peso($total)) ?></b></p></section>
 <form class="formwrap checkout-form" method="post"><?= csrf_field() ?>
-    <?php if ($addresses): ?><label class="field">Saved delivery address<select name="address_id"><option value="">Enter a new address</option><?php foreach ($addresses as $address): ?><option value="<?= (int) $address['address_id'] ?>"><?= e($address['street'] . ', ' . $address['city'] . ', ' . $address['province'] . ' ' . $address['postal_code']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
-    <fieldset><legend>New delivery address</legend>
+    <?php if ($addresses): ?><label class="field">Saved delivery address<select name="address_id"><option value="">Use a new delivery address</option><?php foreach ($addresses as $index => $address): ?><option value="<?= (int) $address['address_id'] ?>"<?= $index === 0 ? ' selected' : '' ?>><?= e($address['street'] . ', ' . $address['city'] . ', ' . $address['province'] . ' ' . $address['postal_code']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+    <details class="new-address"<?= $addresses ? '' : ' open' ?>><summary>Use a new delivery address</summary><fieldset><legend>Delivery details</legend>
         <label class="field">Street<input name="street" maxlength="150"></label>
         <label class="field">City<input name="city" maxlength="50"></label>
         <label class="field">Province<input name="province" maxlength="50"></label>
         <label class="field">Postal code<input name="postal_code" inputmode="numeric" maxlength="4"></label>
-    </fieldset>
+    </fieldset></details>
     <label class="field">Payment method<select name="method" required><option value="COD">Cash on delivery</option><option value="Manual">Manual payment</option></select></label>
     <button class="btn" type="submit">Place order</button>
 </form><?php endif; ?></section>

@@ -250,13 +250,7 @@ insert into address (user_id, street, city, province, postal_code) values
   (3, '123 Sample St., Brgy. Sample', 'Quezon City', 'Metro Manila', '1100');
 
 insert into product
-  (seller_id, category_id, product_name, department, size, color, item_condition, price, min_offer_price, allow_bargain, auto_markdown, arrival_date)
+  (product_id, seller_id, category_id, product_name, department, size, color, item_condition, price, min_offer_price, allow_bargain, auto_markdown, arrival_date)
 values
-  (2, 2, 'Denim trucker jacket',    'Unisex', 'M',         'Blue',  'Good',     450.00, null,   false, false, date_sub(curdate(), interval 3 day)),
-  (4, 3, 'Corduroy straight pants', 'Men',    'L',         'Brown', 'Like new', 380.00, 320.00, true,  false, date_sub(curdate(), interval 5 day)),
-  (2, 4, 'Floral midi dress',       'Women',  'S',         'Green', 'Good',     520.00, null,   false, false, date_sub(curdate(), interval 2 day)),
-  (4, 1, 'Knit cardigan',           'Women',  'Free size', 'Cream', 'Fair',     300.00, 250.00, true,  false, date_sub(curdate(), interval 8 day)),
-  (4, 1, 'Oversized flannel shirt', 'Unisex', 'XL',        'Red',   'Good',     300.00, null,   false, true,  date_sub(curdate(), interval 45 day)),
-  (4, 3, 'Kids denim overalls',     'Kids',   '4-5Y',      'Blue',  'Good',     225.00, null,   false, true,  date_sub(curdate(), interval 70 day)),
-  (2, 6, 'Leather shoulder bag',    'Women',  'One size',  'Black', 'Good',     700.00, null,   false, true,  date_sub(curdate(), interval 70 day)),
-  (2, 3, 'Pleated mini skirt',      'Women',  'M',         'Gray',  'Like new', 300.00, null,   false, true,  date_sub(curdate(), interval 65 day));
+  (4, 4, 1, 'Knit cardigan',           'Women',  'Free size', 'Cream', 'Fair',     300.00, 250.00, true,  false, date_sub(curdate(), interval 8 day)),
+  (8, 2, 3, 'Pleated mini skirt',      'Women',  'M',         'Gray',  'Like new', 300.00, null,   false, true,  date_sub(curdate(), interval 65 day));
