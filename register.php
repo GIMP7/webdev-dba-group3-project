@@ -76,6 +76,10 @@ require __DIR__ . '/includes/header.php';
 ?>
 <div class="formwrap">
     <h1>Create your account</h1>
+    <nav class="auth-switch" aria-label="Account access">
+        <a href="<?= e(BASE_URL) ?>login.php">Sign in</a>
+        <a href="<?= e(BASE_URL) ?>register.php" aria-current="page">Register</a>
+    </nav>
 
     <?php if ($errors) { ?>
         <div class="msg err" role="alert">
@@ -109,6 +113,5 @@ require __DIR__ . '/includes/header.php';
         <button class="btn" type="submit">Sign up</button>
     </form>
 
-    <p class="alt">Already have an account? <a href="<?= e(BASE_URL) ?>login.php">Log in</a></p>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

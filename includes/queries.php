@@ -7,8 +7,11 @@
 // and old_price is filled only when an automatic markdown is active.
 function fetch_product_cards($where = '', array $params = [], $order = 'pro.arrival_date desc, pro.product_id desc', $limit = 24)
 {
+    $viewer = current_user();
+    $viewerId = $viewer && in_array($viewer['role'], ['Buyer', 'Admin'], true) ? (int) $viewer['user_id'] : 0;
     $sql = "select pro.product_id, pro.product_name name, pro.size, pro.item_condition condition_name, pro.color,
                    pro.allow_bargain offers,
+                   exists(select 1 from wishlist w where w.product_id=pro.product_id and w.user_id=$viewerId) saved,
                    vpp.sale_price price,
                    if(vpp.sale_price < vpp.price, vpp.price, null) old_price,
                    usr.full_name shop,

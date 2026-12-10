@@ -24,13 +24,15 @@ $stmt = db()->prepare("select pro.product_id, pro.product_name name, pro.size, p
                          order by o.offer_id desc limit 1)
                        where ci.user_id=? and pro.status='Available' order by ci.date_added desc");
 $stmt->execute([$userId]); $items = $stmt->fetchAll();
+$subtotal = array_sum(array_map(static fn($item) => (float) $item['price'], $items));
 $page_title = 'Your cart – Halukay'; require __DIR__ . '/includes/header.php';
 ?>
 <section class="sec"><h1>Your cart</h1>
 <?php if (isset($_GET['added'])): ?><div class="msg ok">Item added to your cart.</div><?php endif; ?>
 <?php if (isset($_GET['updated'])): ?><div class="msg ok">Cart updated.</div><?php endif; ?>
 <?php if ($message): ?><div class="msg err" role="alert"><?= e($message) ?></div><?php endif; ?>
-<?php if ($items): ?><div class="listing-list"><?php foreach ($items as $item): ?><div class="listing-row"><a class="listing-item" href="<?= e(BASE_URL) ?>product.php?id=<?= (int)$item['product_id'] ?>"><?php if ($item['img_url']): ?><img class="item-thumb" src="<?= e(BASE_URL . ltrim($item['img_url'], '/')) ?>" alt="" loading="lazy"><?php endif; ?><span><b><?= e($item['name']) ?></b><span class="meta"> · <?= e($item['size']) ?> · <?= e($item['condition_name']) ?> · <?= e($item['shop']) ?></span></span></a><b><?= e(peso($item['price'])) ?></b><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="product_id" value="<?= (int)$item['product_id'] ?>"><button class="linkbtn" type="submit">Remove</button></form></div><?php endforeach; ?></div>
+<?php if ($items): ?><div class="listing-list"><?php foreach ($items as $item): ?><div class="listing-row"><a class="listing-item" href="<?= e(BASE_URL) ?>product.php?id=<?= (int)$item['product_id'] ?>"><?php if ($item['img_url']): ?><img class="item-thumb" src="<?= e(BASE_URL . ltrim($item['img_url'], '/')) ?>" alt="<?= e($item['name']) ?>" loading="lazy"><?php endif; ?><span><b><?= e($item['name']) ?></b><span class="meta"> · <?= e($item['size']) ?> · <?= e($item['condition_name']) ?> · <?= e($item['shop']) ?></span></span></a><b><?= e(peso($item['price'])) ?></b><form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="product_id" value="<?= (int)$item['product_id'] ?>"><button class="linkbtn" type="submit">Remove</button></form></div><?php endforeach; ?></div>
+<p class="cart-subtotal"><span>Subtotal</span><b><?= e(peso($subtotal)) ?></b></p>
 <p><a class="btn" href="<?= e(BASE_URL) ?>checkout.php">Continue to checkout</a></p>
 <?php else: ?><p class="empty">Your cart is empty. <a href="<?= e(BASE_URL) ?>catalog.php">Browse listings</a>.</p><?php endif; ?></section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

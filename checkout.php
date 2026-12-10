@@ -78,7 +78,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach ($items as $item) {
                     $itemInsert->execute([$orderId, $item['product_id'], $item['offer_id'], $item['price']]);
                     $sold->execute([$item['product_id']]);
-                    if ($sold->rowCount() !== 1) throw new RuntimeException('An item was just purchased by someone else. Please review your cart.');
+                    if ($sold->rowCount() !== 1) {
+                        $checkSold = $pdo->prepare('select status from product where product_id=? for update');
+                        $checkSold->execute([$item['product_id']]);
+                        if ($checkSold->fetchColumn() !== 'Sold') throw new RuntimeException('An item was just purchased by someone else. Please review your cart.');
+                    }
                 }
                 $paymentInsert->execute([$orderId, $method, $total]);
             }
@@ -101,9 +105,10 @@ require __DIR__ . '/includes/header.php';
 <?php if ($errors): ?><div class="msg err" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <?php if (!$cart): ?><p class="empty">No available items to check out. <a href="<?= e(BASE_URL) ?>cart.php">Return to cart</a>.</p><?php else: ?>
 <p><?= count($cart) ?> item(s) · Estimated total <?= e(peso($total)) ?>. Each shop ships in a separate order.</p>
+<div class="checkout-layout">
 <section class="checkout-summary" aria-labelledby="summary-title"><h2 id="summary-title">Order summary</h2><?php $byShop = []; foreach ($cart as $item) $byShop[$item['seller_id']]['items'][] = $item; foreach ($byShop as $group): ?><div class="checkout-shop"><h3>From <?= e($group['items'][0]['shop']) ?></h3><?php $shopTotal = 0; foreach ($group['items'] as $item): $shopTotal += (float)$item['price']; ?><div class="listing-row"><div class="listing-item"><?php if ($item['img_url']): ?><img class="item-thumb" src="<?= e(BASE_URL . ltrim($item['img_url'], '/')) ?>" alt="" loading="lazy"><?php endif; ?><span><b><?= e($item['name']) ?></b><span class="meta"> · <?= e($item['size']) ?> · <?= e($item['condition_name']) ?></span></span></div><b><?= e(peso($item['price'])) ?></b></div><?php endforeach; ?><p class="shop-subtotal">Shop subtotal <b><?= e(peso($shopTotal)) ?></b></p></div><?php endforeach; ?><p class="checkout-total">Estimated total <b><?= e(peso($total)) ?></b></p></section>
 <form class="formwrap checkout-form" method="post"><?= csrf_field() ?>
-    <?php if ($addresses): ?><label class="field">Saved delivery address<select name="address_id"><option value="">Use a new delivery address</option><?php foreach ($addresses as $index => $address): ?><option value="<?= (int) $address['address_id'] ?>"<?= $index === 0 ? ' selected' : '' ?>><?= e($address['street'] . ', ' . $address['city'] . ', ' . $address['province'] . ' ' . $address['postal_code']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+    <?php if ($addresses): ?><label class="field">Saved delivery address<select name="address_id"><option value="">Choose a saved address or enter a new one</option><?php foreach ($addresses as $address): ?><option value="<?= (int) $address['address_id'] ?>"><?= e($address['street'] . ', ' . $address['city'] . ', ' . $address['province'] . ' ' . $address['postal_code']) ?></option><?php endforeach; ?></select></label><?php endif; ?>
     <details class="new-address"<?= $addresses ? '' : ' open' ?>><summary>Use a new delivery address</summary><fieldset><legend>Delivery details</legend>
         <label class="field">Street<input name="street" maxlength="150"></label>
         <label class="field">City<input name="city" maxlength="50"></label>
@@ -112,5 +117,6 @@ require __DIR__ . '/includes/header.php';
     </fieldset></details>
     <label class="field">Payment method<select name="method" required><option value="COD">Cash on delivery</option><option value="Manual">Manual payment</option></select></label>
     <button class="btn" type="submit">Place order</button>
-</form><?php endif; ?></section>
+</form>
+</div><?php endif; ?></section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

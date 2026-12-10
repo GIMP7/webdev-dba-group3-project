@@ -39,6 +39,10 @@ require __DIR__ . '/includes/header.php';
 ?>
 <div class="formwrap">
     <h1>Sign in</h1>
+    <nav class="auth-switch" aria-label="Account access">
+        <a href="<?= e(BASE_URL) ?>login.php" aria-current="page">Sign in</a>
+        <a href="<?= e(BASE_URL) ?>register.php">Register</a>
+    </nav>
 
     <?php if (isset($_GET['registered'])) { ?>
         <div class="msg ok" role="status">Account created. You can sign in now.</div>
@@ -62,6 +66,5 @@ require __DIR__ . '/includes/header.php';
         <button class="btn" type="submit">Sign in</button>
     </form>
 
-    <p class="alt">New to Halukay? <a href="<?= e(BASE_URL) ?>register.php">Create an account</a></p>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>
