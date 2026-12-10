@@ -27,7 +27,7 @@ require __DIR__ . '/includes/header.php';
 <section class="sec"><h1>Listing not found</h1><p class="empty">This item may have sold or been removed.</p><a href="<?= e(BASE_URL) ?>catalog.php">Browse listings</a></section>
 <?php else: ?>
 <section class="detail">
-    <div class="detail-photos"><?php if ($images): foreach ($images as $image): ?><img class="detail-photo" src="<?= e(BASE_URL . ltrim($image['img_url'], '/')) ?>" alt="" loading="lazy"><?php endforeach; else: ?><div class="ph detail-photo">No photo</div><?php endif; ?></div>
+    <div class="detail-photos"><?php if ($images): foreach ($images as $image): ?><img class="detail-photo" src="<?= e(BASE_URL . ltrim($image['img_url'], '/')) ?>" alt="<?= e($product['name'] . ' — ' . $product['color'] . ', size ' . $product['size'] . ', ' . $product['condition_name']) ?>" loading="lazy"><?php endforeach; else: ?><div class="ph detail-photo">No photo</div><?php endif; ?></div>
     <div class="detail-info"><a class="back-link" href="<?= e(BASE_URL) ?>catalog.php">Back to shop</a>
         <p class="meta"><?= e($product['department']) ?> · <?= e($product['category']) ?></p>
         <h1><?= e($product['name']) ?></h1>

@@ -91,7 +91,7 @@ require __DIR__ . '/includes/header.php';
     <form class="listing-form" method="post" enctype="multipart/form-data">
         <?= csrf_field() ?><input type="hidden" name="action" value="save"><input type="hidden" name="product_id" value="<?= (int)($editing['product_id'] ?? 0) ?>">
         <label class="field">Name<input name="product_name" maxlength="150" required value="<?= e($editing['product_name'] ?? '') ?>"></label>
-        <label class="field">Description<textarea name="description" maxlength="500" rows="4"><?= e($editing['description'] ?? '') ?></textarea></label>
+        <label class="field field-description">Description<textarea name="description" maxlength="500" rows="4"><?= e($editing['description'] ?? '') ?></textarea></label>
         <label class="field">Department<select name="department" required><?php foreach ($departments as $d): ?><option value="<?= e($d) ?>"<?= ($editing['department'] ?? '') === $d ? ' selected' : '' ?>><?= e($d) ?></option><?php endforeach; ?></select></label>
         <label class="field">Category<select name="category_id" required><?php foreach ($categories as $c): ?><option value="<?= (int)$c['category_id'] ?>"<?= (int)($editing['category_id'] ?? 0) === (int)$c['category_id'] ? ' selected' : '' ?>><?= e($c['category_name']) ?></option><?php endforeach; ?></select></label>
         <label class="field">Size<input name="size" maxlength="20" required value="<?= e($editing['size'] ?? '') ?>"></label>

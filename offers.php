@@ -105,7 +105,7 @@ require __DIR__ . '/includes/header.php';
                         </div>
                     <?php endif; ?>
                 <?php endif; ?>
-                <?php if ($view === 'buyer' && ($offer['status'] === 'Accepted' || ($offer['counter_status'] ?? '') === 'Accepted')): ?><form class="offer-next-step" method="post" action="<?= e(BASE_URL) ?>cart_action.php" data-cart-form><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$offer['product_id'] ?>"><button class="btn" type="submit">Add to cart</button><span data-cart-status class="sr-only" role="status"></span></form><?php endif; ?>
+                <?php if ($view === 'buyer' && ($offer['status'] === 'Accepted' || ($offer['counter_status'] ?? '') === 'Accepted')): ?><form class="offer-next-step" method="post" action="<?= e(BASE_URL) ?>cart_action.php" data-cart-form><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$offer['product_id'] ?>"><button class="btn" type="submit">Add to cart</button></form><?php endif; ?>
             </article>
         <?php endforeach; ?>
         </div>

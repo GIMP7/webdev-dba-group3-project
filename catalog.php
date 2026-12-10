@@ -16,9 +16,9 @@ $params = [];
 
 if (in_array($department, $departments, true)) { $clauses[] = 'pro.department = ?'; $params[] = $department; }
 if ($categoryId !== '' && ctype_digit($categoryId)) { $clauses[] = 'pro.category_id = ?'; $params[] = (int) $categoryId; }
-if ($size !== '') { $clauses[] = 'pro.size = ?'; $params[] = $size; }
-if ($color !== '') { $clauses[] = 'pro.color like ?'; $params[] = '%' . $color . '%'; }
-if ($search !== '') { $clauses[] = '(pro.product_name like ? or pro.description like ? or pro.color like ?)'; array_push($params, '%' . $search . '%', '%' . $search . '%', '%' . $search . '%'); }
+if ($size !== '') { $clauses[] = 'lower(pro.size) = lower(?)'; $params[] = $size; }
+if ($color !== '') { $clauses[] = 'lower(pro.color) like lower(?)'; $params[] = '%' . $color . '%'; }
+if ($search !== '') { $clauses[] = '(pro.product_name like ? or pro.description like ? or lower(pro.color) like lower(?))'; array_push($params, '%' . $search . '%', '%' . $search . '%', '%' . $search . '%'); }
 $where = implode(' and ', $clauses);
 $products = fetch_product_cards($where, $params, $sortOrders[$sort], 101);
 $hasMore = count($products) > 100;
@@ -31,6 +31,7 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="sec">
     <div class="catalog-heading"><h1><?= e($heading) ?></h1><span class="result-count"><?= count($products) ?><?= $hasMore ? '+' : '' ?> <?= count($products) === 1 ? 'item' : 'items' ?></span></div>
+    <div class="catalog-layout">
     <form class="filters" method="get" action="<?= e(BASE_URL) ?>catalog.php">
         <label>Department <select name="department"><option value="">All</option><?php foreach ($departments as $d): ?><option value="<?= e($d) ?>"<?= $department === $d ? ' selected' : '' ?>><?= e($d) ?></option><?php endforeach; ?></select></label>
         <label>Category <select name="category"><option value="">All</option><?php foreach ($categories as $c): ?><option value="<?= (int) $c['category_id'] ?>"<?= $categoryId === (string) $c['category_id'] ? ' selected' : '' ?>><?= e($c['category_name']) ?></option><?php endforeach; ?></select></label>
@@ -40,7 +41,10 @@ require __DIR__ . '/includes/header.php';
         <?php if ($search !== ''): ?><input type="hidden" name="q" value="<?= e($search) ?>"><?php endif; ?>
         <div class="filter-actions"><button class="btn btn-sm" type="submit">Apply filters</button><a href="<?= e(BASE_URL) ?>catalog.php">Clear all</a></div>
     </form>
+    <div class="catalog-results">
     <?php if ($products): ?><div class="grid"><?php foreach ($products as $p) { include __DIR__ . '/includes/product_card.php'; } ?></div><?php if ($hasMore): ?><p class="msg">Showing the first 100 matches. Add filters to narrow this department.</p><?php endif; ?>
     <?php else: ?><p class="empty">No listings match those filters.</p><?php endif; ?>
+    </div>
+    </div>
 </section>
 <?php require __DIR__ . '/includes/footer.php'; ?>
