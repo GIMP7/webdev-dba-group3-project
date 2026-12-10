@@ -5,7 +5,17 @@ require_once __DIR__ . '/includes/queries.php';
 
 $new_arrivals = fetch_product_cards('', [], 'pro.arrival_date desc, pro.product_id desc', 8);
 $price_drops = fetch_product_cards('vpp.sale_price < vpp.price', [], 'pro.arrival_date desc, pro.product_id desc', 4);
-$hero_product = $new_arrivals[0] ?? null;
+$hero_product = null;
+foreach ($new_arrivals as $candidate) {
+    if (!empty($candidate['img_url'])) {
+        $hero_product = $candidate;
+        break;
+    }
+}
+$hero_image = $hero_product['img_url'] ?? 'uploads/ditsy floral midi dress.webp';
+$hero_image_alt = $hero_product
+    ? 'Featured find: ' . $hero_product['name']
+    : 'Blue ditsy floral midi dress';
 $departmentImages = [];
 foreach (['Women', 'Men', 'Kids', 'Unisex'] as $department) {
     $featured = fetch_product_cards('pro.department = ?', [$department], 'pro.arrival_date desc, pro.product_id desc', 1);
@@ -18,11 +28,7 @@ foreach (['Women', 'Men', 'Kids', 'Unisex'] as $department) {
         <a class="shop-cta" href="<?= e(BASE_URL) ?>catalog.php">Shop all finds</a>
     </div>
     <div class="hero-art">
-        <?php if ($hero_product && !empty($hero_product['img_url'])): ?>
-            <img class="hero-photo" src="<?= e(BASE_URL . ltrim($hero_product['img_url'], '/')) ?>" alt="Featured find: <?= e($hero_product['name']) ?>" width="720" height="880" fetchpriority="high">
-        <?php else: ?>
-            <div class="hero-still-life" aria-hidden="true"><span class="still-sun"></span><span class="still-shape"></span></div>
-        <?php endif; ?>
+        <img class="hero-photo" src="<?= e(BASE_URL . ltrim($hero_image, '/')) ?>" alt="<?= e($hero_image_alt) ?>" width="832" height="1152" fetchpriority="high">
         <?php if ($hero_product): ?><a class="hero-feature" href="<?= e(BASE_URL) ?>product.php?id=<?= (int) $hero_product['product_id'] ?>"><span>JUST IN</span><b><?= e($hero_product['name']) ?></b><span><?= e(peso($hero_product['price'])) ?></span></a><?php endif; ?>
     </div>
 </section>
@@ -49,5 +55,5 @@ foreach (['Women', 'Men', 'Kids', 'Unisex'] as $department) {
 </section>
 <?php endif; ?>
 
-<section class="seller-banner"><h2>Sell on Halukay</h2><a class="shop-cta shop-cta-light" href="<?= e(BASE_URL) ?>register.php">Create a seller account</a></section>
+<section class="seller-banner"><h2>Sell on Halukay</h2><?php if ($isSeller): ?><a class="shop-cta shop-cta-light" href="<?= e(BASE_URL) ?>shop.php">Manage your shop</a><?php else: ?><a class="shop-cta shop-cta-light" href="<?= e(BASE_URL) ?>register.php">Create a seller account</a><?php endif; ?></section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

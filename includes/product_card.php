@@ -4,7 +4,7 @@ $productUrl = BASE_URL . 'product.php?id=' . (int) $p['product_id'];
 ?>
 <article class="card">
     <span class="punch" aria-hidden="true"></span>
-    <?php if ($cardViewer && in_array($cardViewer['role'], ['Buyer', 'Admin'], true)): ?>
+    <?php if ($cardViewer && $cardViewer['role'] === 'Buyer'): ?>
         <form class="card-wish" method="post" action="<?= e(BASE_URL) ?>wishlist.php" data-wishlist-form data-product-name="<?= e($p['name']) ?>">
             <?= csrf_field() ?><input type="hidden" name="action" value="<?= !empty($p['saved']) ? 'remove' : 'add' ?>"><input type="hidden" name="product_id" value="<?= (int) $p['product_id'] ?>">
             <button class="heart<?= !empty($p['saved']) ? ' is-saved' : '' ?>" type="submit" aria-pressed="<?= !empty($p['saved']) ? 'true' : 'false' ?>" aria-label="<?= !empty($p['saved']) ? 'Remove ' : 'Save ' ?><?= e($p['name']) ?> <?= !empty($p['saved']) ? 'from' : 'to' ?> wishlist"><?= !empty($p['saved']) ? '♥' : '♡' ?></button>

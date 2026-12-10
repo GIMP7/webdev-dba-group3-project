@@ -4,7 +4,7 @@ $base = BASE_URL;
 $page_title = $page_title ?? 'Halukay';
 $me = current_user();
 $browseCategories = db()->query('select category_id, category_name from category order by category_name')->fetchAll();
-$isBuyer = $me && in_array($me['role'], ['Buyer', 'Admin'], true);
+$isBuyer = $me && $me['role'] === 'Buyer';
 $isSeller = $me && in_array($me['role'], ['Seller', 'Admin'], true);
 $here = basename($_SERVER['SCRIPT_NAME'], '.php');
 $cur = fn($on) => $on ? ' aria-current="page"' : '';
@@ -70,7 +70,7 @@ if ($isBuyer) {
 </header>
 <div class="color-stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 <nav class="browse-nav" aria-label="Shop by department and category">
-    <?php foreach (['Women', 'Men', 'Kids', 'Unisex'] as $department): ?><a href="<?= e($base) ?>catalog.php?department=<?= e($department) ?>"><?= e($department) ?></a><?php endforeach; ?>
+    <?php foreach (['Women', 'Men', 'Kids', 'Unisex'] as $navDepartment): ?><a href="<?= e($base) ?>catalog.php?department=<?= e($navDepartment) ?>"><?= e($navDepartment) ?></a><?php endforeach; ?>
     <span class="browse-nav-divider" aria-hidden="true"></span>
     <?php foreach ($browseCategories as $category): ?><a href="<?= e($base) ?>catalog.php?category=<?= (int) $category['category_id'] ?>"><?= e($category['category_name']) ?></a><?php endforeach; ?>
 </nav>
