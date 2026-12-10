@@ -1,11 +1,9 @@
 <?php
 require_once __DIR__ . '/includes/init.php';
-require_role(['Buyer', 'Seller']);
+require_role(['Buyer', 'Seller', 'Admin']);
 $me = current_user();
 $errors = [];
-$view = $me['role'] === 'Admin'
-    ? (is_string($_GET['view'] ?? null) && in_array($_GET['view'], ['buyer', 'seller'], true) ? $_GET['view'] : (is_string($_POST['view'] ?? null) && in_array($_POST['view'], ['buyer', 'seller'], true) ? $_POST['view'] : 'buyer'))
-    : strtolower($me['role']);
+$view = $me['role'] === 'Admin' ? 'seller' : strtolower($me['role']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid()) $errors[] = 'Your session expired. Please try again.';
@@ -45,7 +43,7 @@ $page_title = 'Orders – Halukay';
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="sec">
-<?php if ($me['role'] === 'Admin'): ?><p>View: <a href="<?= e(BASE_URL) ?>orders.php?view=buyer">Buyer orders</a> · <a href="<?= e(BASE_URL) ?>orders.php?view=seller">Seller orders</a></p><?php endif; ?>
+<?php if ($me['role'] === 'Admin'): ?><p class="meta">Admin seller view</p><?php endif; ?>
 <h1><?= $view === 'buyer' ? 'My orders' : 'Orders for my shop' ?></h1>
 <?php if (isset($_GET['placed'])): ?><div class="msg ok">Order placed. Thank you!</div><?php endif; ?>
 <?php if (isset($_GET['updated'])): ?><div class="msg ok">Order status updated.</div><?php endif; ?>

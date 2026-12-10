@@ -1,11 +1,9 @@
 <?php
 require_once __DIR__ . '/includes/init.php';
-require_role(['Buyer', 'Seller']);
+require_role(['Buyer', 'Seller', 'Admin']);
 $me = current_user();
 $errors = [];
-$view = $me['role'] === 'Admin'
-    ? (is_string($_GET['view'] ?? null) && in_array($_GET['view'], ['buyer', 'seller'], true) ? $_GET['view'] : (is_string($_POST['view'] ?? null) && in_array($_POST['view'], ['buyer', 'seller'], true) ? $_POST['view'] : 'buyer'))
-    : strtolower($me['role']);
+$view = $me['role'] === 'Admin' ? 'seller' : strtolower($me['role']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid()) {
@@ -76,7 +74,7 @@ $page_title = 'Offers – Halukay';
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="sec">
-    <?php if ($me['role'] === 'Admin'): ?><p class="view-switch"><a class="btn btn-light" href="<?= e(BASE_URL) ?>offers.php?view=buyer">Buyer view</a> <a class="btn btn-light" href="<?= e(BASE_URL) ?>offers.php?view=seller">Seller view</a></p><?php endif; ?>
+    <?php if ($me['role'] === 'Admin'): ?><p class="meta">Admin seller view</p><?php endif; ?>
     <h1><?= $view === 'buyer' ? 'My offers' : 'Offers to my shop' ?></h1>
     <?php if (isset($_GET['updated']) || isset($_GET['sent'])): ?><div class="msg ok" role="status"><?= isset($_GET['sent']) ? 'Offer submitted.' : 'Offer updated.' ?></div><?php endif; ?>
     <?php if ($errors): ?><div class="msg err" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>

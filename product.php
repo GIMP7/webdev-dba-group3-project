@@ -36,7 +36,7 @@ require __DIR__ . '/includes/header.php';
         <p>Shop: <?= e($product['shop']) ?></p>
         <?php if ($product['description']): ?><p><?= nl2br(e($product['description'])) ?></p><?php endif; ?>
         <?php if ($product['offers']): ?><p class="tag">Open to offers</p><?php endif; ?>
-        <?php if ($viewer && in_array($viewer['role'], ['Buyer', 'Admin'], true) && (int) $viewer['user_id'] !== (int) $product['seller_id']): ?>
+        <?php if ($viewer && $viewer['role'] === 'Buyer' && (int) $viewer['user_id'] !== (int) $product['seller_id']): ?>
             <div class="product-actions">
                 <form method="post" action="<?= e(BASE_URL) ?>cart_action.php" data-cart-form><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn" type="submit">Add to cart</button></form>
                 <form method="post" action="<?= e(BASE_URL) ?>wishlist.php"><?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>"><button class="btn btn-light" type="submit">Save to wishlist</button></form>
@@ -46,6 +46,8 @@ require __DIR__ . '/includes/header.php';
             <div class="msg"><p>Sign in to add this item to your cart or wishlist.</p><a class="btn" href="<?= e(BASE_URL) ?>login.php?return=<?= rawurlencode('product.php?id=' . (int)$product['product_id']) ?>">Sign in to shop</a></div>
         <?php elseif ($viewer['role'] === 'Seller' && (int)$viewer['user_id'] !== (int)$product['seller_id']): ?>
             <p class="msg">Buyer accounts can add items to a cart or wishlist.</p>
+        <?php elseif ($viewer['role'] === 'Admin'): ?>
+            <p class="msg">Admin accounts can manage listings but cannot purchase items.</p>
         <?php endif; ?>
     </div>
 </section>

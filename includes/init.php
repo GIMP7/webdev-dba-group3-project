@@ -62,12 +62,11 @@ function require_login()
     }
 }
 
-// Put at the top of any page limited to certain roles, e.g. require_role(['Seller', 'Admin']).
+// Put at the top of any page limited to certain roles. Admin access must be explicit.
 function require_role(array $roles)
 {
     require_login();
-    // The seeded Admin account doubles as the local owner/test account.
-    if ($_SESSION['role'] !== 'Admin' && !in_array($_SESSION['role'], $roles, true)) {
+    if (!in_array($_SESSION['role'], $roles, true)) {
         http_response_code(403);
         require __DIR__ . '/header.php';
         echo '<section class="sec access-denied"><h1>Access denied</h1><p>This page is available to a different account type.</p><a class="btn" href="' . e(BASE_URL) . 'index.php">Back to the shop</a></section>';

@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/init.php';
-require_role(['Seller']);
+require_role(['Seller', 'Admin']);
 
 $sellerId = (int) $_SESSION['user_id'];
 $errors = [];

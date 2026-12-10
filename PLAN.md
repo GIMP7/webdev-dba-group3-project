@@ -2,7 +2,7 @@
 
 Deadline: 15 Dec 2026, 11:59 PM (COMP 016 Web Dev + COMP 018 DBA, Group 3)
 Deliverables: zipped htdocs/Halukay + exported .sql, and a technical report PDF.
-Last updated: 9 Dec 2026 (responsive storefront styles are connected through includes/header.php)
+Last updated: 10 Dec 2026 (responsive storefront styles are connected through includes/header.php)
 
 ## To resume in a new chat
 Open the "WebDev + DBA Project" in Claude Desktop (so the `halukay` folder server connects),
@@ -17,7 +17,7 @@ then say: "Read PLAN.md in the halukay folder and continue from the first unchec
 - Money is decimal(10,2). Images are uploaded to uploads/ and the path is stored in product_image.img_url.
 - Frontend: assets/css/storefront.css is linked sitewide through includes/header.php; category and department views share catalog.php filters. Cart script lives in assets/js/cart.js. PHP route files stay at the project root to preserve their current URLs; reusable code lives in includes/, database tools and SQL in database/, and product photos in uploads/.
 - Use semantic HTML, responsive layouts and shared storefront styles for consistent pages.
-- The seeded Admin account is the local owner/test account: it can access Buyer, Seller, and Admin workflows; orders and offers have buyer/seller view switches. No additional database role is needed.
+- The seeded Admin account can access Admin and Seller workflows, but not Buyer purchasing actions. Seller listings, orders, and offers remain available to Admin; buyer-only routes enforce the Buyer role.
 - Rules for all code: PDO prepared statements only, every output through e(), passwords with
   password_hash/password_verify, role checks on every protected page, session_regenerate_id on login.
 - SQL style: lowercase keywords and identifiers, short aliases without "as".
